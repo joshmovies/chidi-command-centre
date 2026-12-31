@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Command Centre</title>
+<meta name="theme-color" content="#0f1722">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Command Centre">
+<style>
+:root{--bg:#0f1722;--panel:#16212f;--panel2:#1d2b3c;--line:#2a3b50;--fg:#eef3f8;--mut:#9fb0c3;--acc:#3fb6a8;--acc2:#7fd8cc;--ok:#5cc28a;--bad:#e8735f;--warn:#e7b34d;--r:16px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6f9;--panel:#fff;--panel2:#eef2f6;--line:#d8e0e8;--fg:#132030;--mut:#5b6b7d;--acc:#1f8f83;--acc2:#2fb3a5}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{padding:calc(var(--st) + 8px) 0 calc(84px + var(--sb));min-height:100vh}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:8px 0 12px}
+.top small{color:var(--mut);display:block;font-size:13px}
+.top h1{font-size:23px;margin:0;font-weight:600}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--fg);border-radius:12px;width:42px;height:42px;font-size:18px;cursor:pointer;margin-left:6px}
+.iconbtn.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.label{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.label a{color:var(--acc);text-transform:none;letter-spacing:0;font-size:13px;text-decoration:none}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.list li:last-child{border-bottom:0}
+.list .txt{flex:1;min-width:0}
+.list .txt b{font-weight:600;display:block}
+.list small{display:block;color:var(--mut);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.empty{color:var(--mut);font-size:14px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.bad{color:var(--bad);border-color:var(--bad)}.chip.warn{color:var(--warn);border-color:var(--warn)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--acc);flex:none;margin-top:7px}
+.dot.read{background:transparent;border:1px solid var(--line)}
+.brief{white-space:pre-wrap;font-size:15px;line-height:1.55;max-height:60vh;overflow:auto}
+.seg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;font:inherit;font-size:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mut);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#06201d;font-weight:600}
+form{display:grid;gap:10px}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.btn{font:inherit;font-weight:600;font-size:16px;background:var(--acc);color:#06201d;border:0;border-radius:12px;padding:13px;cursor:pointer}
+.btn:disabled{opacity:.6}
+.mini{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--acc);border-radius:999px;padding:5px 11px;cursor:pointer;margin:6px 6px 0 0}
+.msg{font-size:14px;min-height:20px;margin:6px 0 0}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+.answer{white-space:pre-wrap;margin-top:12px;padding:12px;border-left:3px solid var(--acc);background:var(--panel2);border-radius:8px;font-size:15px}
+.stale{background:rgba(232,115,95,.12);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.view{display:none}.view.on{display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + var(--sb));z-index:9}
+.nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:11px;padding:6px 2px;cursor:pointer;display:grid;justify-items:center;gap:2px}
+.nav button span{font-size:20px;line-height:1}
+.nav button[aria-current="page"]{color:var(--acc);font-weight:600}
+.kv{font-size:13px;color:var(--mut)}.kv i{font-style:normal;color:var(--fg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><small id="greet">Hello</small><h1 id="title">Command Centre</h1></div>
+    <div><button class="iconbtn" id="refresh" aria-label="Refresh">↻</button><button class="iconbtn" id="gear" aria-label="Settings">⚙</button></div>
+  </div>
+  <div class="stale" id="stale" hidden></div>
+  <div class="seg" id="co"></div>
+
+  <section class="view" id="v-today">
+    <div class="card"><p class="label">Coming up</p><ul class="list" id="cal"></ul></div>
+    <div class="card"><p class="label"><span>Latest briefing</span><a id="brief-link" target="_blank" rel="noopener" hidden>Open</a></p>
+      <small class="kv" id="brief-meta"></small><div class="brief" id="brief"></div></div>
+  </section>
+
+  <section class="view" id="v-inbox"><div class="card"><p class="label">Inbox, last 7 days</p><ul class="list" id="inbox"></ul></div></section>
+  <section class="view" id="v-tasks">
+    <div class="card"><p class="label">Add a task</p>
+      <form id="task-form"><input id="task-text" placeholder="What needs doing?" required><select id="task-co"></select><button class="btn">Add task</button><p class="msg" id="task-msg"></p></form></div>
+    <div id="tasks"></div>
+  </section>
+  <section class="view" id="v-money"><div id="money"></div></section>
+  <section class="view" id="v-decisions"><div id="decisions"></div><div id="people"></div></section>
+  <section class="view" id="v-ask"><div class="card"><p class="label">Ask your assistant</p>
+    <form id="ask-form"><textarea id="ask-q" placeholder="For example: what is still unpaid this week?" required></textarea><button class="btn">Ask</button></form>
+    <div class="answer" id="ask-a" hidden></div></div></section>
+
+  <section class="view" id="v-settings"><div class="card"><p class="label">Connect</p>
+    <form id="cfg-form">
+      <label class="f">Backend link<input id="cfg-url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+      <label class="f">Access key<input id="cfg-key" autocomplete="off"></label>
+      <button class="btn">Save and connect</button><p class="msg" id="cfg-msg"></p>
+    </form>
+    <button class="mini" id="cfg-clear">Disconnect this phone</button>
+    <p class="kv">The link and key are saved on this phone only.</p></div></section>
+</div>
+
+<nav class="nav">
+  <button data-v="today"><span>☀</span>Today</button>
+  <button data-v="inbox"><span>✉</span>Inbox</button>
+  <button data-v="tasks"><span>✓</span>Tasks</button>
+  <button data-v="money"><span>₦</span>Money</button>
+  <button data-v="decisions"><span>⚖</span>Decisions</button>
+  <button data-v="ask"><span>?</span>Ask</button>
+</nav>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ls = {get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }};
+  var cfg = {url: ls.get('cc_url') || '', key: ls.get('cc_key') || ''};
+  var D = null, co = ls.get('cc_co') || 'All';
+  try { D = JSON.parse(ls.get('cc_cache') || 'null'); } catch (e) {}
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function show(v) {
+    document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('on', s.id === 'v-' + v); });
+    document.querySelectorAll('.nav button').forEach(function (b) { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    $('co').hidden = v === 'settings' || v === 'ask' || v === 'today' || v === 'inbox';
+    ls.set('cc_view', v); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.nav button').forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.v); }); });
+  $('gear').addEventListener('click', function () { show('settings'); });
+
+  function api(method, action, data) {
+    if (method === 'GET') return fetch(cfg.url + (cfg.url.indexOf('?') < 0 ? '?' : '&') + 'token=' + encodeURIComponent(cfg.key), {redirect: 'follow'}).then(function (r) { return r.json(); });
+    return fetch(cfg.url, {method: 'POST', redirect: 'follow', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify({token: cfg.key, action: action, data: data})}).then(function (r) { return r.json(); });
+  }
+  function load() {
+    if (!cfg.url || !cfg.key) { show('settings'); return Promise.resolve(); }
+    $('refresh').classList.add('spin');
+    return api('GET').then(function (res) {
+      if (!res.ok) throw new Error(res.error || 'error');
+      D = res; ls.set('cc_cache', JSON.stringify(res)); $('stale').hidden = true; render();
+    }).catch(function (e) {
+      $('stale').hidden = false;
+      $('stale').textContent = String(e.message) === 'bad_key' ? 'The access key was refused. Open settings and enter it again.' : (D ? 'Offline. Showing what was saved earlier.' : 'Could not reach the backend. Check the link in settings.');
+    }).then(function () { $('refresh').classList.remove('spin'); });
+  }
+  $('refresh').addEventListener('click', load);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(); });
+
+  // ---------- Rendering ----------
+  function col(t, re) { for (var i = 0; i < t.headers.length; i++) if (re.test(t.headers[i])) return i; return -1; }
+  function statusChip(s) { s = String(s || ''); if (!s) return null; return el('span', 'chip' + (/done|paid|complete|closed|yes|approved/i.test(s) ? ' ok' : /overdue|late|disputed|urgent|no\b/i.test(s) ? ' bad' : /open|pending|waiting|due/i.test(s) ? ' warn' : ''), s); }
+  function inCo(t) { return co === 'All' || !t.company || t.company === co; }
+  function rowLine(t, r, skip) {
+    var parts = [];
+    t.headers.forEach(function (h, i) { if (skip.indexOf(i) < 0 && h && r.cells[i]) parts.push(h + ': ' + r.cells[i]); });
+    return parts.join(' · ');
+  }
+  function trackerCard(t, opts) {
+    opts = opts || {};
+    var card = el('div', 'card'), lab = el('p', 'label'), a = el('a', '', 'Open sheet');
+    lab.append(el('span', '', t.name)); a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; lab.append(a); card.append(lab);
+    var ul = el('ul', 'list'), st = col(t, /status/i), done = opts.hideDone;
+    var rows = t.rows.filter(function (r) { return !(done && st >= 0 && /done|complete|closed/i.test(r.cells[st])); });
+    if (!rows.length) { ul.append(el('li', 'empty', 'Nothing here yet.')); card.append(ul); return card; }
+    rows.forEach(function (r) {
+      var li = el('li'), tx = el('div', 'txt');
+      tx.append(el('b', '', r.cells[0] || '(blank)'));
+      var line = rowLine(t, r, [0, st]); if (line) tx.append(el('small', '', line));
+      if (st >= 0) { var c = statusChip(r.cells[st]); if (c) tx.append(c); }
+      (opts.buttons || []).forEach(function (b) {
+        if (b.col < 0) return;
+        var btn = el('button', 'mini', b.label);
+        btn.addEventListener('click', function () {
+          btn.disabled = true;
+          api('POST', 'update', {file: t.id, row: r.row, col: t.headers[b.col], value: b.value}).then(function (res) {
+            if (!res.ok) throw new Error(res.error); btn.textContent = 'Saved'; load();
+          }).catch(function (e) { btn.disabled = false; btn.textContent = 'Failed: ' + e.message; });
+        });
+        tx.append(btn);
+      });
+      li.append(tx); ul.append(li);
+    });
+    card.append(ul); return card;
+  }
+  function render() {
+    if (!D) return;
+    var h = Number(new Date().toLocaleString('en-GB', {timeZone: 'Africa/Lagos', hour: 'numeric', hour12: false}));
+    $('greet').textContent = (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', ' + (D.owner || '');
+    $('title').textContent = (D.companies || []).join(' · ') || 'Command Centre';
+    // company filter
+    var seg = $('co'); seg.replaceChildren();
+    ['All'].concat(D.companies || []).forEach(function (c) {
+      var b = el('button', '', c); b.setAttribute('aria-pressed', String(c === co));
+      b.addEventListener('click', function () { co = c; ls.set('cc_co', c); render(); }); seg.append(b);
+    });
+    var opts = $('task-co'); opts.replaceChildren(); ['', ].concat(D.companies || []).forEach(function (c) { var o = el('option', '', c || 'Which company? (optional)'); o.value = c; opts.append(o); });
+    // today
+    var cal = $('cal'); cal.replaceChildren();
+    if (!D.calendar || !D.calendar.length) cal.append(el('li', 'empty', 'Nothing in the next two days.'));
+    (D.calendar || []).forEach(function (c) { var li = el('li'), tx = el('div', 'txt'); tx.append(el('b', '', c.title)); tx.append(el('small', '', c.when + (c.where ? ' · ' + c.where : ''))); li.append(tx); cal.append(li); });
+    var b = D.briefing;
+    $('brief').textContent = b ? b.text : 'No briefing yet. Ask your assistant in Claude for today\'s briefing.';
+    $('brief-meta').textContent = b ? b.title + ' · ' + b.updated : '';
+    $('brief-link').hidden = !b; if (b) $('brief-link').href = b.url;
+    // inbox
+    var ib = $('inbox'); ib.replaceChildren();
+    if (!D.inbox || !D.inbox.length) ib.append(el('li', 'empty', 'No mail in the last 7 days.'));
+    (D.inbox || []).forEach(function (m) {
+      var li = el('li'), tx = el('div', 'txt'), a = el('a');
+      li.append(el('span', 'dot' + (m.unread ? '' : ' read')));
+      tx.append(el('b', '', m.subject)); tx.append(el('small', '', m.from + ' · ' + m.when)); tx.append(el('small', '', m.snippet));
+      a.href = m.link; a.target = '_blank'; a.rel = 'noopener'; a.className = 'mini'; a.textContent = 'Open in Gmail'; a.style.display = 'inline-block'; a.style.textDecoration = 'none';
+      tx.append(a); li.append(tx); ib.append(li);
+    });
+    // tasks, money, decisions, people
+    var fill = function (id, list, opt) {
+      var box = $(id); box.replaceChildren();
+      var shown = (list || []).filter(inCo);
+      if (!shown.length) { var c = el('div', 'card'); c.append(el('p', 'empty', 'Nothing to show for ' + co + '.')); box.append(c); return; }
+      shown.forEach(function (t) { box.append(trackerCard(t, opt ? opt(t) : {})); });
+    };
+    fill('tasks', D.tasks, function (t) { return {hideDone: true, buttons: [{label: 'Mark done', col: col(t, /status/i), value: 'Done'}]}; });
+    fill('money', D.money, function (t) { return {buttons: [{label: 'Mark paid', col: col(t, /status/i), value: 'Paid'}]}; });
+    fill('decisions', D.decisions, function (t) { var c = col(t, /decision$|decided|answer|outcome|status/i); return {buttons: [{label: 'Approve', col: c, value: 'Approved'}, {label: 'Decline', col: c, value: 'Declined'}, {label: 'Later', col: c, value: 'Later'}]}; });
+    fill('people', D.people);
+  }
+
+  // ---------- Forms ----------
+  $('task-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var m = $('task-msg'); m.className = 'msg'; m.textContent = 'Saving…';
+    api('POST', 'addTask', {text: $('task-text').value, company: $('task-co').value}).then(function (res) {
+      if (!res.ok) throw new Error(res.error); m.className = 'msg ok'; m.textContent = 'Added.'; $('task-text').value = ''; load();
+    }).catch(function (x) { m.className = 'msg err'; m.textContent = 'Could not add it: ' + x.message; });
+  });
+  $('ask-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var a = $('ask-a'); a.hidden = false; a.textContent = 'Thinking…';
+    api('POST', 'ask', {question: $('ask-q').value}).then(function (res) { a.textContent = res.ok ? res.answer : 'Error: ' + res.error; })
+      .catch(function () { a.textContent = 'Could not reach the backend.'; });
+  });
+  $('cfg-url').value = cfg.url; $('cfg-key').value = cfg.key;
+  $('cfg-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var m = $('cfg-msg');
+    cfg.url = $('cfg-url').value.trim(); cfg.key = $('cfg-key').value.trim();
+    ls.set('cc_url', cfg.url); ls.set('cc_key', cfg.key); m.className = 'msg'; m.textContent = 'Connecting…';
+    load().then(function () { if ($('stale').hidden) { m.className = 'msg ok'; m.textContent = 'Connected.'; show('today'); } else { m.className = 'msg err'; m.textContent = $('stale').textContent; } });
+  });
+  $('cfg-clear').addEventListener('click', function () { ['cc_url', 'cc_key', 'cc_cache'].forEach(ls.del); location.reload(); });
+
+  show(ls.get('cc_view') || 'today'); render(); load();
+})();
+</script>
+</body>
+</html>
